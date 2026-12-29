@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Registration</title>
+  <style>
+    /* Reset and base styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #4338ca;
+      --accent: #06b6d4;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border-color: #cbd5e1;
+      --input-bg: #f8fafc;
+      --error: #dc2626;
+      --error-bg: #fef2f2;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --card-bg: #ffffff;
+    }
+
+    body {
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 50%, #06b6d4 100%);
+    }
+
+    /* Centered registration card */
+    .container {
+      width: 100%;
+      max-width: 680px;
+      background-color: var(--card-bg);
+      border-radius: 20px;
+      padding: 36px 32px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+    }
+
+    .form-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background-color: #eef2ff;
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .form-header h1 {
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .form-header p {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    /* Responsive 2-column form grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 7px;
+    }
+
+    .required {
+      color: var(--error);
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="date"],
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 15px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--text-main);
+      background-color: var(--input-bg);
+      border: 1.5px solid var(--border-color);
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    input:focus {
+      background-color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.14);
+    }
+
+    /* Input error state */
+    .form-group.has-error input {
+      border-color: var(--error);
+      background-color: var(--error-bg);
+    }
+
+    .form-group.has-error input:focus {
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.14);
+    }
+
+    /* Password wrapper with show/hide toggle */
+    .password-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrapper input {
+      padding-right: 64px;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: none;
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .toggle-password:hover {
+      background-color: #eef2ff;
+    }
+
+    /* Gender radio pill group */
+    .gender-options {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .gender-option {
+      flex: 1;
+      min-width: 95px;
+    }
+
+    .gender-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .gender-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border-color);
+      border-radius: 12px;
+      background-color: var(--input-bg);
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      margin-bottom: 0;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .gender-label:hover {
+      border-color: var(--primary);
+      background-color: #f5f7ff;
+    }
+
+    .gender-option input[type="radio"]:checked + .gender-label {
+      border-color: var(--primary);
+      background-color: #eef2ff;
+      color: var(--primary-dark);
+      font-weight: 600;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .gender-option input[type="radio"]:focus-visible + .gender-label {
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.22);
+    }
+
+    .form-group.has-error .gender-label {
+      border-color: var(--error);
+      background-color: var(--error-bg);
+    }
+
+    /* Error message text */
+    .error-message {
+      font-size: 0.8rem;
+      color: var(--error);
+      margin-top: 5px;
+      min-height: 16px;
+      display: none;
+    }
+
+    .form-group.has-error .error-message {
+      display: block;
+    }
+
+    /* Action buttons */
+    .button-group {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 13px 22px;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: inherit;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, #2563eb 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, #1d4ed8 100%);
+      box-shadow: 0 10px 22px rgba(79, 70, 229, 0.36);
+    }
+
+    .btn-secondary {
+      background-color: #f1f5f9;
+      color: var(--text-main);
+      border: 1.5px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background-color: #e2e8f0;
+    }
+
+    /* Success banner */
+    .success-banner {
+      display: none;
+      margin-bottom: 22px;
+      padding: 16px 18px;
+      border-radius: 14px;
+      background-color: var(--success-bg);
+      border: 1.5px solid #86efac;
+      color: #166534;
+    }
+
+    .success-banner.show {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .success-banner h2 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+      color: var(--success);
+    }
+
+    .success-banner p {
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Mobile responsive adjustments */
+    @media (max-width: 600px) {
+      .container {
+        padding: 26px 20px;
+        border-radius: 16px;
+      }
+
+      .form-header h1 {
+        font-size: 1.5rem;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+      }
+
+      .button-group {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="form-header">
+      <span class="badge">Academic Portal</span>
+      <h1>Student Registration</h1>
+      <p>Fill in your details below to create your student account.</p>
+    </header>
+
+    <!-- Success Message Box -->
+    <div id="successBanner" class="success-banner" role="status" aria-live="polite">
+      <h2>Registration Successful!</h2>
+      <p id="successDetails"></p>
+    </div>
+
+    <!-- Registration Form -->
+    <form id="registrationForm" novalidate>
+      <div class="form-grid">
+        <!-- Full Name -->
+        <div class="form-group full-width" id="group-fullName">
+          <label for="fullName">Full Name <span class="required">*</span></label>
+          <input
+            type="text"
+            id="fullName"
+            name="fullName"
+            placeholder="Enter your full name"
+            autocomplete="name"
+            required
+          />
+          <span class="error-message" id="error-fullName"></span>
+        </div>
+
+        <!-- Email Address -->
+        <div class="form-group" id="group-email">
+          <label for="email">Email Address <span class="required">*</span></label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="student@example.com"
+            autocomplete="email"
+            required
+          />
+          <span class="error-message" id="error-email"></span>
+        </div>
+
+        <!-- Mobile Number -->
+        <div class="form-group" id="group-mobile">
+          <label for="mobile">Mobile Number <span class="required">*</span></label>
+          <input
+            type="tel"
+            id="mobile"
+            name="mobile"
+            placeholder="10-digit mobile number"
+            autocomplete="tel"
+            required
+          />
+          <span class="error-message" id="error-mobile"></span>
+        </div>
+
+        <!-- Date of Birth -->
+        <div class="form-group" id="group-dob">
+          <label for="dob">Date of Birth <span class="required">*</span></label>
+          <input
+            type="date"
+            id="dob"
+            name="dob"
+            required
+          />
+          <span class="error-message" id="error-dob"></span>
+        </div>
+
+        <!-- Gender -->
+        <div class="form-group" id="group-gender">
+          <label>Gender <span class="required">*</span></label>
+          <div class="gender-options" role="radiogroup" aria-label="Gender">
+            <div class="gender-option">
+              <input type="radio" id="genderMale" name="gender" value="Male" />
+              <label for="genderMale" class="gender-label">Male</label>
+            </div>
+            <div class="gender-option">
+              <input type="radio" id="genderFemale" name="gender" value="Female" />
+              <label for="genderFemale" class="gender-label">Female</label>
+            </div>
+            <div class="gender-option">
+              <input type="radio" id="genderOther" name="gender" value="Other" />
+              <label for="genderOther" class="gender-label">Other</label>
+            </div>
+          </div>
+          <span class="error-message" id="error-gender"></span>
+        </div>
+
+        <!-- College Name -->
+        <div class="form-group" id="group-college">
+          <label for="college">College Name <span class="required">*</span></label>
+          <input
+            type="text"
+            id="college"
+            name="college"
+            placeholder="Enter your college name"
+            required
+          />
+          <span class="error-message" id="error-college"></span>
+        </div>
+
+        <!-- Course Name -->
+        <div class="form-group" id="group-course">
+          <label for="course">Course Name <span class="required">*</span></label>
+          <input
+            type="text"
+            id="course"
+            name="course"
+            placeholder="e.g., B.Tech Computer Science"
+            required
+          />
+          <span class="error-message" id="error-course"></span>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group" id="group-password">
+          <label for="password">Password <span class="required">*</span></label>
+          <div class="password-wrapper">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Minimum 6 characters"
+              autocomplete="new-password"
+              required
+            />
+            <button type="button" class="toggle-password" data-target="password">Show</button>
+          </div>
+          <span class="error-message" id="error-password"></span>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="form-group" id="group-confirmPassword">
+          <label for="confirmPassword">Confirm Password <span class="required">*</span></label>
+          <div class="password-wrapper">
+            <input
+              type="password"
+              id="confirmPassword"
+              name="confirmPassword"
+              placeholder="Re-enter your password"
+              autocomplete="new-password"
+              required
+            />
+            <button type="button" class="toggle-password" data-target="confirmPassword">Show</button>
+          </div>
+          <span class="error-message" id="error-confirmPassword"></span>
+        </div>
+
+        <!-- Register & Reset Buttons -->
+        <div class="button-group">
+          <button type="submit" class="btn btn-primary">Register</button>
+          <button type="reset" class="btn btn-secondary">Reset</button>
+        </div>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    // Get DOM elements
+    const form = document.getElementById("registrationForm");
+    const successBanner = document.getElementById("successBanner");
+    const successDetails = document.getElementById("successDetails");
+
+    const fullNameInput = document.getElementById("fullName");
+    const emailInput = document.getElementById("email");
+    const mobileInput = document.getElementById("mobile");
+    const dobInput = document.getElementById("dob");
+    const collegeInput = document.getElementById("college");
+    const courseInput = document.getElementById("course");
+    const passwordInput = document.getElementById("password");
+    const confirmPasswordInput = document.getElementById("confirmPassword");
+    const genderRadios = document.querySelectorAll('input[name="gender"]');
+
+    // Prevent selecting a future date for Date of Birth (using local date)
+    const now = new Date();
+    const today =
+      now.getFullYear() +
+      "-" +
+      String(now.getMonth() + 1).padStart(2, "0") +
+      "-" +
+      String(now.getDate()).padStart(2, "0");
+    dobInput.setAttribute("max", today);
+
+    // Helper: Show an error message for a specific field
+    function setError(fieldId, message) {
+      const group = document.getElementById("group-" + fieldId);
+      const errorElement = document.getElementById("error-" + fieldId);
+      group.classList.add("has-error");
+      errorElement.textContent = message;
+    }
+
+    // Helper: Clear the error message for a specific field
+    function clearError(fieldId) {
+      const group = document.getElementById("group-" + fieldId);
+      const errorElement = document.getElementById("error-" + fieldId);
+      group.classList.remove("has-error");
+      errorElement.textContent = "";
+    }
+
+    // Helper: Clear all errors across the form
+    function clearAllErrors() {
+      const fieldIds = [
+        "fullName",
+        "email",
+        "mobile",
+        "dob",
+        "gender",
+        "college",
+        "course",
+        "password",
+        "confirmPassword",
+      ];
+      fieldIds.forEach(clearError);
+    }
+
+    // Validation functions for each field
+    function validateFullName() {
+      const value = fullNameInput.value.trim();
+      if (value === "") {
+        setError("fullName", "Full Name is required.");
+        return false;
+      }
+      if (value.length < 2) {
+        setError("fullName", "Full Name must be at least 2 characters.");
+        return false;
+      }
+      clearError("fullName");
+      return true;
+    }
+
+    function validateEmail() {
+      const value = emailInput.value.trim();
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      if (value === "") {
+        setError("email", "Email Address is required.");
+        return false;
+      }
+      if (!emailPattern.test(value)) {
+        setError("email", "Please enter a valid email address.");
+        return false;
+      }
+      clearError("email");
+      return true;
+    }
+
+    function validateMobile() {
+      const value = mobileInput.value.trim();
+      const digitsOnly = value.replace(/[\s\-()]/g, "");
+      const mobilePattern = /^\+?\d{10,15}$/;
+      if (value === "") {
+        setError("mobile", "Mobile Number is required.");
+        return false;
+      }
+      if (!mobilePattern.test(digitsOnly)) {
+        setError("mobile", "Enter a valid 10 to 15 digit mobile number.");
+        return false;
+      }
+      clearError("mobile");
+      return true;
+    }
+
+    function validateDob() {
+      const value = dobInput.value;
+      if (value === "") {
+        setError("dob", "Date of Birth is required.");
+        return false;
+      }
+      if (value > today) {
+        setError("dob", "Date of Birth cannot be in the future.");
+        return false;
+      }
+      clearError("dob");
+      return true;
+    }
+
+    function validateGender() {
+      const selected = document.querySelector('input[name="gender"]:checked');
+      if (!selected) {
+        setError("gender", "Please select your gender.");
+        return false;
+      }
+      clearError("gender");
+      return true;
+    }
+
+    function validateCollege() {
+      const value = collegeInput.value.trim();
+      if (value === "") {
+        setError("college", "College Name is required.");
+        return false;
+      }
+      clearError("college");
+      return true;
+    }
+
+    function validateCourse() {
+      const value = courseInput.value.trim();
+      if (value === "") {
+        setError("course", "Course Name is required.");
+        return false;
+      }
+      clearError("course");
+      return true;
+    }
+
+    function validatePassword() {
+      const value = passwordInput.value;
+      if (value === "") {
+        setError("password", "Password is required.");
+        return false;
+      }
+      if (value.length < 6) {
+        setError("password", "Password must be at least 6 characters long.");
+        return false;
+      }
+      clearError("password");
+      return true;
+    }
+
+    function validateConfirmPassword() {
+      const value = confirmPasswordInput.value;
+      if (value === "") {
+        setError("confirmPassword", "Please confirm your password.");
+        return false;
+      }
+      if (value !== passwordInput.value) {
+        setError("confirmPassword", "Passwords do not match.");
+        return false;
+      }
+      clearError("confirmPassword");
+      return true;
+    }
+
+    // Live validation while typing or changing inputs
+    fullNameInput.addEventListener("input", validateFullName);
+    emailInput.addEventListener("input", validateEmail);
+    mobileInput.addEventListener("input", validateMobile);
+    dobInput.addEventListener("change", validateDob);
+    collegeInput.addEventListener("input", validateCollege);
+    courseInput.addEventListener("input", validateCourse);
+
+    passwordInput.addEventListener("input", function () {
+      validatePassword();
+      if (confirmPasswordInput.value !== "") {
+        validateConfirmPassword();
+      }
+    });
+
+    confirmPasswordInput.addEventListener("input", validateConfirmPassword);
+
+    genderRadios.forEach(function (radio) {
+      radio.addEventListener("change", validateGender);
+    });
+
+    // Show / Hide password buttons
+    document.querySelectorAll(".toggle-password").forEach(function (button) {
+      button.addEventListener("click", function () {
+        const targetId = button.getAttribute("data-target");
+        const input = document.getElementById(targetId);
+        if (input.type === "password") {
+          input.type = "text";
+          button.textContent = "Hide";
+        } else {
+          input.type = "password";
+          button.textContent = "Show";
+        }
+      });
+    });
+
+    // Handle form submission
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      successBanner.classList.remove("show");
+
+      // Run all validations so every invalid field shows its error message
+      const checks = [
+        validateFullName(),
+        validateEmail(),
+        validateMobile(),
+        validateDob(),
+        validateGender(),
+        validateCollege(),
+        validateCourse(),
+        validatePassword(),
+        validateConfirmPassword(),
+      ];
+
+      const isValid = checks.every(Boolean);
+
+      if (!isValid) {
+        // Focus the first field that has an error
+        const firstErrorInput = form.querySelector(".has-error input");
+        if (firstErrorInput) {
+          firstErrorInput.focus();
+        }
+        return;
+      }
+
+      // Capture values before resetting the form
+      const studentName = fullNameInput.value.trim();
+      const courseName = courseInput.value.trim();
+      const collegeName = collegeInput.value.trim();
+      const studentEmail = emailInput.value.trim();
+      const selectedGender = document.querySelector('input[name="gender"]:checked').value;
+
+      // Reset form inputs after successful submission, then display success banner
+      form.reset();
+
+      successDetails.textContent =
+        "Welcome, " +
+        studentName +
+        "! Your registration for " +
+        courseName +
+        " at " +
+        collegeName +
+        " (" +
+        selectedGender +
+        ", " +
+        studentEmail +
+        ") has been submitted.";
+
+      successBanner.classList.add("show");
+      successBanner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    // Handle form reset
+    form.addEventListener("reset", function () {
+      clearAllErrors();
+      successBanner.classList.remove("show");
+      resetPasswordVisibility();
+    });
+
+    function resetPasswordVisibility() {
+      passwordInput.type = "password";
+      confirmPasswordInput.type = "password";
+      document.querySelectorAll(".toggle-password").forEach(function (button) {
+        button.textContent = "Show";
+      });
+    }
+  </script>
+</body>
+</html>
